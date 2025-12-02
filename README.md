@@ -1,1 +1,2 @@
-
+TO-DO-LIST-APPLICATION
+A responsive To-Do List web app built with HTML, CSS, and JavaScript. It enables users to Add, Delete, and Complete tasks, with data persistence handled by Local Storage (client-side database). The project was developed iteratively using the Agile approach for efficient feature deployment

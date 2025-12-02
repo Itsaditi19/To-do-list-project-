@@ -1,0 +1,174 @@
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #e0f7fa, #ffffff);
+    color: #333;
+    margin: 0;
+    padding: 0;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+h1 {
+    font-size: 24px;
+}
+
+button {
+    border: none;
+    background-color: #007bff;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 0.3s, box-shadow 0.3s;
+}
+
+button:hover {
+    background-color: #0056b3;
+    box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+}
+
+input {
+    width: calc(100% - 100px);
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    margin-right: 10px;
+}
+
+ul {
+    list-style-type: none;
+    padding: 0;
+    width: 100%;
+}
+
+li {
+    background-color: white;
+    margin: 10px 0;
+    padding: 10px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+}
+
+li.completed {
+    text-decoration: line-through;
+    color: gray;
+    opacity: 0.6;
+}
+
+li:hover {
+    transform: scale(1.02);
+}
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.dark-mode {
+    background-color: #333;
+    color: #f9f9f9;
+}
+
+.dark-mode .container {
+    background: rgba(50, 50, 50, 0.8);
+}
+
+document.addEventListener('DOMContentLoaded', loadTasks);
+document.getElementById('add-task').addEventListener('click', addTask);
+document.getElementById('toggle-theme').addEventListener('click', toggleTheme);
+document.getElementById('filter-all').addEventListener('click', () => filterTasks('all'));
+document.getElementById('filter-active').addEventListener('click', () => filterTasks('active'));
+document.getElementById('filter-completed').addEventListener('click', () => filterTasks('completed'));
+
+function addTask() {
+    const taskInput = document.getElementById('task-input');
+    const taskText = taskInput.value.trim();
+    if (taskText === '') return;
+
+    const taskList = document.getElementById('task-list');
+    const li = document.createElement('li');
+    li.innerHTML = `
+        <span>${taskText} <small class="task-date">${new Date().toLocaleString()}</small></span>
+        <button onclick="deleteTask(this)"><i class="fas fa-trash"></i></button>
+    `;
+    li.addEventListener('click', () => toggleComplete(li));
+    taskList.appendChild(li);
+    taskInput.value = '';
+    saveToLocalStorage();
+    updateTaskCounter();
+}
+
+function deleteTask(button) {
+    const li = button.parentElement;
+    li.classList.add('fade-out');
+    setTimeout(() => {
+        li.remove();
+        saveToLocalStorage();
+        updateTaskCounter();
+    }, 300);
+}
+
+function toggleComplete(li) {
+    li.classList.toggle('completed');
+    saveToLocalStorage();
+}
+
+function saveToLocalStorage() {
+    const tasks = [];
+    document.querySelectorAll('#task-list li').forEach(li => {
+        tasks.push({
+            text: li.firstChild.textContent,
+            completed: li.classList.contains('completed')
+        });
+    });
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+}
+
+function loadTasks() {
+    const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+    tasks.forEach(task => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+            <span>${task.text} <small class="task-date">${new Date().toLocaleString()}</small></span>
+            <button onclick="deleteTask(this)"><i class="fas fa-trash"></i></button>
+        `;
+        if (task.completed) li.classList.add('completed');
+        li.addEventListener('click', () => toggleComplete(li));
+        document.getElementById('task-list').appendChild(li);
+    });
+    updateTaskCounter();
+}
+
+function updateTaskCounter() {
+    const totalTasks = document.querySelectorAll('#task-list li').length;
+    const completedTasks = document.querySelectorAll('#task-list li.completed').length;
+    document.getElementById('task-counter').textContent = `${totalTasks - completedTasks} tasks remaining`;
+}
+
+function toggleTheme() {
+    document.body.classList.toggle('dark-mode');
+}
